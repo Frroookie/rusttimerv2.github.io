@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust Monument Timer</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #16140f;
+  --bg-panel: rgba(28, 24, 19, 0.88);
+  --bg-card: rgba(36, 31, 24, 0.85);
+  --rust: #c2511f;
+  --rust-bright: #e0692c;
+  --metal: #4a443a;
+  --metal-light: #6b6356;
+  --text: #e8e0d3;
+  --text-dim: #9a9182;
+  --ready: #6f8f5a;
+  --line: #3a342b;
+  --font-display: 'Oswald', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 3px),
+    radial-gradient(circle at 20% 0%, rgba(194,81,31,0.07), transparent 45%),
+    url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%201600%20900%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%233d3631%22/%3E%3Cstop%20offset%3D%2240%25%22%20stop-color%3D%22%234a352f%22/%3E%3Cstop%20offset%3D%2272%25%22%20stop-color%3D%22%232c211c%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2315130f%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22vignette%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23000000%22%20stop-opacity%3D%220.15%22/%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23000000%22%20stop-opacity%3D%220%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23000000%22%20stop-opacity%3D%220.55%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%221600%22%20height%3D%22900%22%20fill%3D%22url%28%23sky%29%22/%3E%3C%21--%20distant%20satellite%20dish%20tower%2C%20off-center%20--%3E%3Cg%20fill%3D%22%23241c17%22%20opacity%3D%220.85%22%3E%3C%21--%20tapered%20support%20pole%20--%3E%3Cpath%20d%3D%22M%20845%20580%20L%20868%2096%20L%20882%2096%20L%20905%20580%20Z%22%20/%3E%3C%21--%20cross%20braces%20for%20structure%20--%3E%3Cpath%20d%3D%22M%20851%20520%20L%20899%20520%20L%20899%20530%20L%20851%20530%20Z%22%20/%3E%3Cpath%20d%3D%22M%20856%20440%20L%20894%20440%20L%20894%20450%20L%20856%20450%20Z%22%20/%3E%3Cpath%20d%3D%22M%20861%20360%20L%20889%20360%20L%20889%20370%20L%20861%20370%20Z%22%20/%3E%3Cpath%20d%3D%22M%20865%20280%20L%20885%20280%20L%20885%20290%20L%20865%20290%20Z%22%20/%3E%3Cpath%20d%3D%22M%20868%20200%20L%20882%20200%20L%20882%20210%20L%20868%20210%20Z%22%20/%3E%3C%21--%20dish%20bowl%2C%20tilted%2C%20mounted%20directly%20on%20pole%20top%20--%3E%3Cpath%20d%3D%22M%20778%20110%20C%20780%2072%2C%20820%2044%2C%20866%2044%20C%20902%2044%2C%20930%2062%2C%20936%2090%20L%20902%20128%20C%20893%20110%2C%20875%2098%2C%20856%2098%20C%20828%2098%2C%20805%20112%2C%20796%20136%20Z%22%20/%3E%3C%21--%20far%20rim%20edge%20for%20depth%20--%3E%3Cpath%20d%3D%22M%20930%2092%20L%20940%2098%20L%20902%20136%20L%20892%20128%20Z%22%20/%3E%3C%21--%20feed%20arm%20--%3E%3Cpath%20d%3D%22M%20856%2098%20L%20890%2056%20L%20896%2060%20L%20862%20102%20Z%22%20/%3E%3Ccircle%20cx%3D%22893%22%20cy%3D%2258%22%20r%3D%226%22%20/%3E%3C/g%3E%3C%21--%20back%20tree%20row%20%28lighter%2C%20further%29%20--%3E%3Cg%20fill%3D%22%23241d18%22%20opacity%3D%220.75%22%3E%3Cpath%20d%3D%22M40%2C560%20L70%2C460%20L100%2C560%20L80%2C560%20L80%2C610%20L60%2C610%20L60%2C560%20Z%22/%3E%3Cpath%20d%3D%22M130%2C540%20L160%2C420%20L190%2C540%20L168%2C540%20L168%2C610%20L152%2C610%20L152%2C540%20Z%22/%3E%3Cpath%20d%3D%22M230%2C565%20L255%2C470%20L280%2C565%20L262%2C565%20L262%2C610%20L248%2C610%20L248%2C565%20Z%22/%3E%3Cpath%20d%3D%22M1320%2C555%20L1348%2C455%20L1376%2C555%20L1358%2C555%20L1358%2C610%20L1338%2C610%20L1338%2C555%20Z%22/%3E%3Cpath%20d%3D%22M1410%2C540%20L1440%2C420%20L1470%2C540%20L1448%2C540%20L1448%2C610%20L1432%2C610%20L1432%2C540%20Z%22/%3E%3Cpath%20d%3D%22M1500%2C565%20L1524%2C470%20L1548%2C565%20L1532%2C565%20L1532%2C610%20L1516%2C610%20L1516%2C565%20Z%22/%3E%3C/g%3E%3C%21--%20front%20tree%20row%20%28pines%2C%20darker%2C%20closer%29%20--%3E%3Cg%20fill%3D%22%23171210%22%3E%3Cpath%20d%3D%22M%20-20%2C650%20L%2030%2C470%20L%2080%2C650%20L%2055%2C650%20L%2055%2C720%20L%205%2C720%20L%205%2C650%20Z%22/%3E%3Cpath%20d%3D%22M%2060%2C680%20L%20105%2C520%20L%20150%2C680%20L%20128%2C680%20L%20128%2C730%20L%2082%2C730%20L%2082%2C680%20Z%22/%3E%3Cpath%20d%3D%22M%200%2C560%20L%2018%2C510%20L%2036%2C560%20Z%22%20transform%3D%22translate%28140%2C40%29%22/%3E%3Cpath%20d%3D%22M%20150%2C700%20L%20200%2C510%20L%20250%2C700%20L%20222%2C700%20L%20222%2C750%20L%20178%2C750%20L%20178%2C700%20Z%22/%3E%3Cpath%20d%3D%22M%20230%2C660%20L%20265%2C530%20L%20300%2C660%20L%20280%2C660%20L%20280%2C720%20L%20250%2C720%20L%20250%2C660%20Z%22/%3E%3Cpath%20d%3D%22M%20290%2C690%20L%20335%2C500%20L%20380%2C690%20L%20355%2C690%20L%20355%2C740%20L%20315%2C740%20L%20315%2C690%20Z%22/%3E%3Cpath%20d%3D%22M%20370%2C670%20L%20405%2C540%20L%20440%2C670%20L%20420%2C670%20L%20420%2C720%20L%20390%2C720%20L%20390%2C670%20Z%22/%3E%3Cpath%20d%3D%22M%201230%2C665%20L%201268%2C535%20L%201306%2C665%20L%201284%2C665%20L%201284%2C720%20L%201252%2C720%20L%201252%2C665%20Z%22/%3E%3Cpath%20d%3D%22M%201300%2C690%20L%201345%2C505%20L%201390%2C690%20L%201365%2C690%20L%201365%2C740%20L%201325%2C740%20L%201325%2C690%20Z%22/%3E%3Cpath%20d%3D%22M%201380%2C660%20L%201415%2C530%20L%201450%2C660%20L%201430%2C660%20L%201430%2C720%20L%201400%2C720%20L%201400%2C660%20Z%22/%3E%3Cpath%20d%3D%22M%201450%2C700%20L%201500%2C510%20L%201550%2C700%20L%201522%2C700%20L%201522%2C750%20L%201478%2C750%20L%201478%2C700%20Z%22/%3E%3Cpath%20d%3D%22M%201540%2C680%20L%201585%2C520%20L%201630%2C680%20L%201608%2C680%20L%201608%2C730%20L%201562%2C730%20L%201562%2C680%20Z%22/%3E%3Cpath%20d%3D%22M%201600%2C650%20L%201650%2C470%20L%201700%2C650%20L%201675%2C650%20L%201675%2C720%20L%201625%2C720%20L%201625%2C650%20Z%22/%3E%3C/g%3E%3C%21--%20ground%20--%3E%3Crect%20x%3D%220%22%20y%3D%22700%22%20width%3D%221600%22%20height%3D%22200%22%20fill%3D%22%23100e0b%22/%3E%3Crect%20width%3D%221600%22%20height%3D%22900%22%20fill%3D%22url%28%23vignette%29%22/%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position: center, center, center top;
+  background-size: cover, cover, cover;
+  background-attachment: fixed, fixed, fixed;
+  color: var(--text);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: var(--font-display);
+}
+
+.app-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+/* ---------- Top bar ---------- */
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 2px solid var(--line);
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 11px;
+  color: var(--rust-bright);
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+h1 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 34px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text);
+}
+
+.population-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+}
+
+.population-control label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+}
+
+.population-control label span {
+  color: var(--rust-bright);
+  font-weight: 600;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--metal);
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--rust);
+  border: 2px solid var(--rust-bright);
+  cursor: pointer;
+  margin-top: -1px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--rust);
+  border: 2px solid var(--rust-bright);
+  cursor: pointer;
+}
+
+/* ---------- Layout ---------- */
+
+.content {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .content {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Timer panel ---------- */
+
+.timer-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 28px 24px;
+  position: relative;
+}
+
+.timer-panel::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 6px;
+  height: 6px;
+  background: var(--metal-light);
+  border-radius: 50%;
+  box-shadow:
+    -8px 0 0 var(--metal-light),
+    0 calc(100% - 6px - (28px + 24px) + 0px) 0 transparent;
+}
+
+.timer-header {
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+
+.timer-header h2 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.timer-circle {
+  width: 220px;
+  height: 220px;
+  margin: 0 auto 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #322c22, #1c1812 75%);
+  border: 6px solid var(--metal);
+  outline: 1px solid var(--line);
+  outline-offset: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.6), 0 0 0 2px rgba(0,0,0,0.3);
+}
+
+.timer-circle::before,
+.timer-circle::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--metal-light);
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.4);
+}
+
+.timer-circle::before {
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.timer-circle::after {
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.timer-circle > div {
+  text-align: center;
+}
+
+#timerLabel {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 11px;
+  color: var(--rust-bright);
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+#countdown {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+button#startBtn, button#resetBtn {
+  flex: 1;
+  padding: 13px 16px;
+  border-radius: 3px;
+  border: none;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.05s ease;
+}
+
+button#startBtn {
+  background: var(--rust);
+  color: #fff5ec;
+}
+
+button#startBtn:hover {
+  filter: brightness(1.12);
+}
+
+button#startBtn:active {
+  transform: translateY(1px);
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--metal);
+}
+
+button.secondary:hover {
+  border-color: var(--metal-light);
+  color: var(--text);
+}
+
+.meta-text {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: center;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Cards panel ---------- */
+
+.cards-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 16px 10px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text);
+  font-family: var(--font-mono);
+  transition: border-color 0.15s ease, background 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.card:hover {
+  border-color: var(--metal-light);
+  background: #322c22;
+}
+
+.card.selected {
+  border-color: var(--rust);
+  background: #322318;
+  box-shadow: 0 0 0 1px var(--rust) inset;
+}
+
+.card-icon {
+  font-size: 26px;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.card h4 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  margin: 0;
+  color: var(--text);
+}
+
+.card small {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.card.selected small {
+  color: var(--rust-bright);
+}
+
+/* ---------- Toast ---------- */
+
+.toast {
+  display: none;
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-card);
+  border: 1px solid var(--rust);
+  color: var(--text);
+  padding: 14px 22px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  z-index: 100;
+}
+
+/* ---------- Accessibility ---------- */
+
+button:focus-visible,
+.card:focus-visible,
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--rust-bright);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div>
+        <p class="eyebrow">Rust Survival</p>
+        <h1>Monument Timer</h1>
+      </div>
+      <div class="population-control">
+        <label for="population">Population <span id="populationValue">100</span></label>
+        <input id="population" type="range" min="0" max="1000" value="100" />
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="timer-panel">
+        <div class="timer-header">
+          <p class="eyebrow">Selected Monument</p>
+          <h2 id="selectedName">Airfield</h2>
+        </div>
+        <div class="timer-circle">
+          <div>
+            <p id="timerLabel">Ready</p>
+            <h3 id="countdown">00:00</h3>
+          </div>
+        </div>
+        <div class="timer-actions">
+          <button id="startBtn">Start Timer</button>
+          <button id="resetBtn" class="secondary">Reset</button>
+        </div>
+        <p id="metaText" class="meta-text">Estimated cycle: 32 min</p>
+      </section>
+
+      <section class="cards-panel">
+        <div class="cards-grid" id="cardsGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script>
+const STORAGE_KEY = 'rust-monument-timer-state-v2';
+
+const monuments = [
+  { name: 'Airfield', icon: '✈️' },
+  { name: 'Train Yard', icon: '🚆' },
+  { name: 'Water Treatment', icon: '💧' },
+  { name: 'Power Plant', icon: '⚡' },
+  { name: 'Sewer Branch', icon: '🧻' },
+  { name: 'Launch Site', icon: '🚀' },
+  { name: 'Military Tunnels', icon: '🛤️' },
+  { name: 'Satellite Dish', icon: '📡' },
+  { name: 'Harbor', icon: '⚓' },
+  { name: 'Oil Rigs', icon: '🛢️' },
+  { name: 'Chinook crate', icon: '🪂', isChinook: true }
+];
+
+const state = {
+  population: 100,
+  selectedIndex: 0,
+  timers: []
+};
+
+const cardsGrid = document.getElementById('cardsGrid');
+const selectedName = document.getElementById('selectedName');
+const countdown = document.getElementById('countdown');
+const timerLabel = document.getElementById('timerLabel');
+const metaText = document.getElementById('metaText');
+const populationInput = document.getElementById('population');
+const populationValue = document.getElementById('populationValue');
+const startBtn = document.getElementById('startBtn');
+const resetBtn = document.getElementById('resetBtn');
+const toast = document.getElementById('toast');
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.style.display = 'block';
+  clearTimeout(showToast.timeoutId);
+  showToast.timeoutId = setTimeout(() => {
+    toast.style.display = 'none';
+  }, 3000);
+}
+
+function formatTime(seconds) {
+  const safe = Math.max(0, Math.floor(seconds));
+  const mins = String(Math.floor(safe / 60)).padStart(2, '0');
+  const secs = String(safe % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
+function getBand(pop) {
+  if (pop <= 100) return 'Low';
+  if (pop <= 300) return 'Medium';
+  if (pop <= 600) return 'High';
+  return 'Very High';
+}
+
+function getRangeForMonument(monument, pop) {
+  const band = getBand(pop);
+  if (band === 'Low') return { min: 25, max: 40 };
+  if (band === 'Medium') return { min: 15, max: 30 };
+  if (band === 'High') return { min: 10, max: 25 };
+  return { min: 8, max: 20 };
+}
+
+function midpoint(min, max) {
+  return (min + max) / 2;
+}
+
+function getEstimatedCycle(monument, pop) {
+  if (monument.isChinook) {
+    return 15 * 60;
+  }
+  const range = getRangeForMonument(monument, pop);
+  return midpoint(range.min, range.max) * 60;
+}
+
+function getEstimatedText(monument, pop) {
+  if (monument.isChinook) {
+    return '~15 min';
+  }
+  const range = getRangeForMonument(monument, pop);
+  return `${range.min}-${range.max} min range`;
+}
+
+function createTimerState(monument) {
+  return {
+    name: monument.name,
+    icon: monument.icon,
+    isChinook: !!monument.isChinook,
+    remainingSeconds: getEstimatedCycle(monument, state.population),
+    running: false,
+    lastTick: 0
+  };
+}
+
+function saveState() {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({
+      population: state.population,
+      selectedIndex: state.selectedIndex,
+      timers: state.timers
+    })
+  );
+}
+
+function loadState() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (!saved) {
+    state.timers = monuments.map(monument => createTimerState(monument));
+    return;
+  }
+
+  try {
+    const parsed = JSON.parse(saved);
+    if (!parsed || typeof parsed !== 'object') return;
+
+    state.population = Math.max(0, Math.min(1000, Number(parsed.population) || 100));
+    state.selectedIndex = Math.max(0, Math.min(monuments.length - 1, Number(parsed.selectedIndex) || 0));
+
+    if (Array.isArray(parsed.timers) && parsed.timers.length === monuments.length) {
+      state.timers = parsed.timers.map((timer, index) => {
+        const safeTimer = (timer && typeof timer === 'object') ? timer : {};
+        return {
+          ...createTimerState(monuments[index]),
+          ...safeTimer,
+          remainingSeconds: Math.max(0, Number(safeTimer.remainingSeconds) || getEstimatedCycle(monuments[index], state.population)),
+          running: Boolean(safeTimer.running),
+          lastTick: Number(safeTimer.lastTick) || 0
+        };
+      });
+
+      state.timers.forEach(timer => {
+        if (timer.running && timer.lastTick) {
+          const elapsed = Math.max(0, (Date.now() - timer.lastTick) / 1000);
+          timer.remainingSeconds = Math.max(0, timer.remainingSeconds - elapsed);
+          if (timer.remainingSeconds <= 0) {
+            timer.remainingSeconds = 0;
+            timer.running = false;
+          }
+          timer.lastTick = Date.now();
+        }
+      });
+    } else {
+      state.timers = monuments.map(monument => createTimerState(monument));
+    }
+  } catch (e) {
+    console.warn('Unable to load timer state.', e);
+    state.timers = monuments.map(monument => createTimerState(monument));
+  }
+}
+
+function updatePopulationUI() {
+  populationValue.textContent = state.population;
+  populationInput.value = state.population;
+  metaText.textContent = `${getBand(state.population)} population • ${getEstimatedText(monuments[state.selectedIndex], state.population)}`;
+}
+
+function renderCards() {
+  cardsGrid.innerHTML = '';
+  state.timers.forEach((timer, index) => {
+    const card = document.createElement('button');
+    card.className = 'card' + (index === state.selectedIndex ? ' selected' : '');
+    card.innerHTML = `
+      <div class="card-icon">${timer.icon}</div>
+      <h4>${timer.name}</h4>
+      <small>${timer.running ? formatTime(timer.remainingSeconds) : '~' + formatTime(timer.remainingSeconds)}</small>
+    `;
+    card.addEventListener('click', () => selectMonument(index));
+    cardsGrid.appendChild(card);
+  });
+}
+
+function selectMonument(index) {
+  state.selectedIndex = index;
+  updateUI();
+}
+
+function updateUI() {
+  if (!state.timers.length) {
+    state.timers = monuments.map(monument => createTimerState(monument));
+  }
+  if (state.selectedIndex < 0 || state.selectedIndex >= state.timers.length) {
+    state.selectedIndex = 0;
+  }
+
+  const timer = state.timers[state.selectedIndex];
+  selectedName.textContent = timer.name;
+  countdown.textContent = formatTime(timer.remainingSeconds);
+
+  if (timer.running) {
+    timerLabel.textContent = 'Reset In';
+  } else if (timer.remainingSeconds === 0) {
+    timerLabel.textContent = 'Complete';
+  } else {
+    timerLabel.textContent = 'Ready';
+  }
+
+  updatePopulationUI();
+  renderCards();
+  startBtn.textContent = timer.running ? 'Running' : 'Start Timer';
+}
+
+function tick() {
+  let ended = false;
+  state.timers.forEach(timer => {
+    if (!timer.running) return;
+
+    const now = Date.now();
+    const elapsed = (now - timer.lastTick) / 1000;
+    if (elapsed > 0) {
+      timer.remainingSeconds = Math.max(0, timer.remainingSeconds - elapsed);
+      timer.lastTick = now;
+
+      if (timer.remainingSeconds === 0) {
+        timer.running = false;
+        ended = true;
+        showToast(`${timer.name} timer finished!`);
+      }
+    }
+  });
+
+  if (ended || state.timers.some(timer => timer.running)) {
+    updateUI();
+  }
+  saveState();
+}
+
+function startTimer() {
+  const timer = state.timers[state.selectedIndex];
+  if (timer.running) return;
+  timer.running = true;
+  timer.lastTick = Date.now();
+  updateUI();
+  saveState();
+}
+
+function resetTimer() {
+  const timer = state.timers[state.selectedIndex];
+  timer.remainingSeconds = getEstimatedCycle(timer, state.population);
+  timer.running = false;
+  timer.lastTick = 0;
+  updateUI();
+  saveState();
+}
+
+populationInput.addEventListener('input', (e) => {
+  state.population = Math.max(0, Math.min(1000, Number(e.target.value) || 0));
+
+  state.timers.forEach(timer => {
+    if (!timer.running) {
+      timer.remainingSeconds = getEstimatedCycle(timer, state.population);
+      timer.lastTick = 0;
+    }
+  });
+
+  updateUI();
+  saveState();
+});
+
+startBtn.addEventListener('click', startTimer);
+resetBtn.addEventListener('click', resetTimer);
+
+loadState();
+updateUI();
+setInterval(tick, 250);
+
+  </script>
+</body>
+</html>
